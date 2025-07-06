@@ -2,7 +2,7 @@ package org.kdhur.bookstore.member.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.kdhur.bookstore.common.Result;
+import org.kdhur.bookstore.exception.BusinessException;
 import org.kdhur.bookstore.member.domain.Member;
 import org.kdhur.bookstore.member.dto.SignInDTO;
 import org.kdhur.bookstore.member.dto.SignUpDTO;
@@ -11,6 +11,8 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import static org.kdhur.bookstore.exception.ErrorCode.*;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -18,83 +20,63 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final JavaMailSender javaMailSender;
 
-    public Result<Boolean> signIn(SignInDTO signInDTO) {
-        try {
-            Member member = memberRepository.findByUsername(signInDTO.getUsername());
+    public void signIn(SignInDTO signInDTO) {
+        Member member = memberRepository.findByUsername(signInDTO.getUsername());
 
-            if (member.verifyPassword(signInDTO.getPassword())) {
-                return Result.success(true);
-            } else {
-                return Result.success(false);
-            }
-        } catch (Exception e) {
-            return Result.failure("로그인 실패 : " + e.getMessage());
+        if (!member.verifyPassword(signInDTO.getPassword())) {
+            throw new BusinessException(PASSWORD_MISMATCH);
         }
     }
 
-    public Result<Boolean> checkDuplicateUsername(String username) {
-        try {
-            return Result.success(memberRepository.existsByUsername(username));
-        } catch (Exception e) {
-            return Result.failure("이메일 중복 확인 실패 : " + e.getMessage());
+    public void checkDuplicateUsername(String username) {
+        if (memberRepository.existsByUsername(username)) {
+            throw new BusinessException(USERNAME_DUPLICATE);
         }
     }
 
-    public Result<Boolean> checkDuplicateEmail(String email) {
-        try {
-            return Result.success(memberRepository.existsByEmail(email));
-        } catch (Exception e) {
-            return Result.failure("이메일 중복 확인 실패 : " + e.getMessage());
+    public void checkDuplicateEmail(String email) {
+        if (memberRepository.existsByEmail(email)) {
+            throw new BusinessException(EMAIL_DUPLICATE);
         }
     }
 
-    public Result<Void> signUp(SignUpDTO signUpDTO) {
-        try {
-            Member member = Member.builder()
-                    .username(signUpDTO.getUsername())
-                    .password(signUpDTO.getPassword())
-                    .email(signUpDTO.getEmail())
-                    .phone(signUpDTO.getPhone())
-                    .telephone(signUpDTO.getTelephone())
-                    .address(signUpDTO.getAddress())
-                    .detailAddress(signUpDTO.getDetailAddress())
-                    .postalCode(signUpDTO.getPostalCode())
-                    .name(signUpDTO.getName())
-                    .termsAgreeYn(signUpDTO.getTermsAgreeYn())
-                    .emailRecvAgreeYn(signUpDTO.getEmailRecvAgreeYn())
-                    .gender(signUpDTO.getGender())
-                    .job(signUpDTO.getJob())
-                    .marriedYn(signUpDTO.getMarriedYn())
-                    .hasChildYn(signUpDTO.getHasChildYn())
-                    .build();
+    public void signUp(SignUpDTO signUpDTO) {
+        Member member = Member.builder()
+                .username(signUpDTO.getUsername())
+                .password(signUpDTO.getPassword())
+                .email(signUpDTO.getEmail())
+                .phone(signUpDTO.getPhone())
+                .telephone(signUpDTO.getTelephone())
+                .address(signUpDTO.getAddress())
+                .detailAddress(signUpDTO.getDetailAddress())
+                .postalCode(signUpDTO.getPostalCode())
+                .name(signUpDTO.getName())
+                .termsAgreeYn(signUpDTO.getTermsAgreeYn())
+                .emailRecvAgreeYn(signUpDTO.getEmailRecvAgreeYn())
+                .gender(signUpDTO.getGender())
+                .job(signUpDTO.getJob())
+                .marriedYn(signUpDTO.getMarriedYn())
+                .hasChildYn(signUpDTO.getHasChildYn())
+                .build();
 
-            member.setStatus();
-            member.setRegisteredAt();
-            member.setGrade();
+        member.setStatus();
+        member.setRegisteredAt();
+        member.setGrade();
 
-            memberRepository.save(member);
-
-            return Result.success(null);
-        } catch (Exception e) {
-            return Result.failure("회원 가입 실패 : " + e.getMessage());
-        }
+        memberRepository.save(member);
     }
 
-    public Result<String> sendAuthCode(String email) {
-        try {
-            String code = generateRandomCode();
+    public String sendAuthCode(String email) {
+        String code = generateRandomCode();
 
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo(email);
-            message.setSubject("[Bookstore] 이메일 인증번호 발송");
-            message.setText(code);
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(email);
+        message.setSubject("[Bookstore] 이메일 인증번호 발송");
+        message.setText(code);
 
-            javaMailSender.send(message);
+        javaMailSender.send(message);
 
-            return Result.success(code);
-        } catch (Exception e) {
-            return Result.failure("이메일 코드 전송 실패 : " + e.getMessage());
-        }
+        return code;
     }
 
     private String generateRandomCode() {
@@ -102,11 +84,7 @@ public class MemberService {
         return String.valueOf(code);
     }
 
-    public Result<Boolean> verifyAuthCode(String inputCode, String sessionCode) {
-        try {
-            return Result.success(inputCode != null && inputCode.equals(sessionCode));
-        } catch (Exception e) {
-            return Result.failure("이메일 코드 검증 실패 : " + e.getMessage());
-        }
+    public boolean verifyAuthCode(String inputCode, String sessionCode) {
+        return inputCode != null && inputCode.equals(sessionCode);
     }
 }
