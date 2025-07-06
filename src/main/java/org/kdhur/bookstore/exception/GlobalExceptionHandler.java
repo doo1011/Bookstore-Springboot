@@ -1,28 +1,25 @@
 package org.kdhur.bookstore.exception;
 
+import org.kdhur.bookstore.common.Result;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@ControllerAdvice
+import static org.kdhur.bookstore.exception.ErrorCode.UNKNOWN_ERROR;
+
+@RestControllerAdvice(annotations = RestController.class)
 public class GlobalExceptionHandler {
-
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> handleException(Exception e) {
+    public ResponseEntity<Result<Void>> handleException(Exception e) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("알 수 없는 오류가 발생했습니다: " + e.getMessage());
+                .body(Result.failure(e.getMessage(), UNKNOWN_ERROR));
     }
 
-    @ExceptionHandler(ResultException.class)
-    public ResponseEntity<String> handleMailException(ResultException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Result 잘못된 데이터 접근: " + e.getMessage());
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<Result<Void>> handleBusinessException(BusinessException e) {
+        return ResponseEntity.status(e.getErrorCode().getStatus())
+                .body(Result.failure(e.getMessage(), e.getErrorCode()));
     }
-
-//    @ExceptionHandler(IllegalArgumentException.class)
-//    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex) {
-//        return ResponseEntity.badRequest()
-//                .body("잘못된 요청: " + ex.getMessage());
-//    }
 }
