@@ -1,8 +1,9 @@
 package org.kdhur.bookstore.common;
 
+import lombok.Getter;
 import org.kdhur.bookstore.exception.ErrorCode;
-import org.springframework.http.HttpStatus;
 
+@Getter
 public class Result<T> {
     private final boolean success;
     private final T data;
