@@ -1,12 +1,13 @@
-package org.kdhur.bookstore.member.controller;
+package org.kdhur.bookstore.user.member.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.kdhur.bookstore.exception.BusinessException;
-import org.kdhur.bookstore.member.dto.SignInDTO;
-import org.kdhur.bookstore.member.service.MemberService;
+import org.kdhur.bookstore.user.member.dto.SignInDTO;
+import org.kdhur.bookstore.user.member.dto.SignUpDTO;
+import org.kdhur.bookstore.user.member.service.MemberService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,12 +28,12 @@ public class MemberController {
             return "redirect:/sign-in"; // 로그인 화면으로 리다이렉트
         }
 
-        return "member/signup";
+        return "user/member/signup";
     }
 
     @GetMapping("/sign-in")
     public String viewSignInPage() {
-        return "member/signin";
+        return "user/member/signin";
     }
 
     @GetMapping("/sign-out")
@@ -51,6 +52,17 @@ public class MemberController {
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMsg", ex.getMessage());
 
+            return "redirect:/sign-in";
+        }
+    }
+
+    @PostMapping("/sign-up/submit")
+    public String signUp(SignUpDTO signUpDTO, RedirectAttributes redirectAttributes) {
+        try {
+            memberService.signUp(signUpDTO);
+            return "redirect:/sign-in";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMsg", ex.getMessage());
             return "redirect:/sign-in";
         }
     }

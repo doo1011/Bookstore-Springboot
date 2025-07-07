@@ -1,10 +1,10 @@
-package org.kdhur.bookstore.member.controller;
+package org.kdhur.bookstore.user.member.controller;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.kdhur.bookstore.common.Result;
-import org.kdhur.bookstore.member.dto.SignUpDTO;
-import org.kdhur.bookstore.member.service.MemberService;
+import org.kdhur.bookstore.user.member.dto.SignUpDTO;
+import org.kdhur.bookstore.user.member.service.MemberService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

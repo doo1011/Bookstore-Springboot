@@ -1,8 +1,7 @@
-package org.kdhur.bookstore.member.repository;
+package org.kdhur.bookstore.user.member.repository;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
-import org.kdhur.bookstore.member.domain.QMember;
 
 import static org.kdhur.bookstore.member.domain.QMember.member;
 

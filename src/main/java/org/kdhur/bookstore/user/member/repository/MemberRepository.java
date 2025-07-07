@@ -1,6 +1,6 @@
-package org.kdhur.bookstore.member.repository;
+package org.kdhur.bookstore.user.member.repository;
 
-import org.kdhur.bookstore.member.domain.Member;
+import org.kdhur.bookstore.user.member.domain.Member;
 import org.springframework.data.repository.CrudRepository;
 
 public interface MemberRepository extends CrudRepository<Member, Long>, MemberRepositoryCustom {

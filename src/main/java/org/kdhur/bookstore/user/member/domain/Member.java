@@ -1,4 +1,4 @@
-package org.kdhur.bookstore.member.domain;
+package org.kdhur.bookstore.user.member.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
