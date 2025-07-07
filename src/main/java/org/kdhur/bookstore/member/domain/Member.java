@@ -34,7 +34,7 @@ public class Member {
     private String registeredAt;
     private String gender;
     private String job;
-    private String birthDate;
+    private String birthdate;
     private String marriedYn;
     private String hasChildYn;
     private String memberStatus;

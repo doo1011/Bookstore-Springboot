@@ -21,5 +21,5 @@ public class SignUpDTO {
     private String job;
     private String marriedYn;
     private String hasChildYn;
-    private String birthDate;
+    private String birthdate;
 }
