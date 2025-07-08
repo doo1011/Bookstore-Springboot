@@ -12,7 +12,7 @@ public class QueryUtil {
         return pageable.getSort().stream()
                 .map(order -> {
                     Order direction = order.isAscending() ? Order.ASC : Order.DESC;
-                    return new OrderSpecifier<>(direction, pathBuilder.getComparable(order.getProperty(), Comparable.class));
+                    return new OrderSpecifier<>(direction, pathBuilder.get(order.getProperty(), Comparable.class));
                 })
                 .toArray(OrderSpecifier[]::new);
     }
