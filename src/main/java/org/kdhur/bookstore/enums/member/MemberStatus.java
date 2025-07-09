@@ -13,4 +13,11 @@ public enum MemberStatus {
 
     private final String statusCode;
     private final String description;
+
+    public static String fromCodeToDesc(String code) {
+        for (MemberStatus status : values()) {
+            if (status.statusCode.equals(code)) return status.description;
+        }
+        return null;
+    }
 }
