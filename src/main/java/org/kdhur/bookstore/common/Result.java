@@ -1,44 +1,34 @@
 package org.kdhur.bookstore.common;
 
-import org.kdhur.bookstore.exception.ResultException;
+import org.kdhur.bookstore.exception.ErrorCode;
+import org.springframework.http.HttpStatus;
 
 public class Result<T> {
     private final boolean success;
     private final T data;
-    private final String errorMessage;
+    private String message;
+    private ErrorCode errorCode;
+    // metadata 추가 가능
 
-    private Result(boolean success, T data, String errorMessage) {
+    private Result(boolean success, T data,  String message,  ErrorCode errorCode) {
         this.success = success;
         this.data = data;
-        this.errorMessage = errorMessage;
+        this.message = message;
+        this.errorCode = errorCode;
     }
 
+    // factory method
+    public static Result<Void> success() {
+        return new Result<>(true, null, null, null);
+    }
+
+    // factory method
     public static <T> Result<T> success(T data) {
-        return new Result<>(true, data, null);
+        return new Result<>(true, data, null, null);
     }
 
-    public static <T> Result<T> failure(String errorMessage) {
-        return new Result<>(false, null, errorMessage);
-    }
-
-    public boolean getSuccess() {
-        return success;
-    }
-
-    public T getData() {
-        if (!success) {
-            throw new ResultException("실패한 결과입니다." + errorMessage);
-        }
-        if (data == null) {
-            throw new ResultException("Void 타입은 데이터가 null 입니다.");
-        }
-        return data;
-    }
-
-    public String getErrorMessage() {
-        if (success) {
-            throw new ResultException("성공한 결과에서는 에러 메시지에 접근할 수 없습니다.");
-        }
-        return errorMessage;
+    // factory method
+    public static Result<Void> failure(String message, ErrorCode errorCode) {
+        return new Result<>(false, null, message, errorCode);
     }
 }
