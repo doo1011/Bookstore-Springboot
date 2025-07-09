@@ -1,4 +1,4 @@
-package org.kdhur.bookstore.member.dto;
+package org.kdhur.bookstore.user.member.dto;
 
 import lombok.Getter;
 

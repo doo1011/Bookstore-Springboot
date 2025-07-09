@@ -1,12 +1,12 @@
-package org.kdhur.bookstore.member.service;
+package org.kdhur.bookstore.user.member.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.kdhur.bookstore.exception.BusinessException;
-import org.kdhur.bookstore.member.domain.Member;
-import org.kdhur.bookstore.member.dto.SignInDTO;
-import org.kdhur.bookstore.member.dto.SignUpDTO;
-import org.kdhur.bookstore.member.repository.MemberRepository;
+import org.kdhur.bookstore.user.member.domain.Member;
+import org.kdhur.bookstore.user.member.dto.SignInDTO;
+import org.kdhur.bookstore.user.member.dto.SignUpDTO;
+import org.kdhur.bookstore.user.member.repository.MemberRepository;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;

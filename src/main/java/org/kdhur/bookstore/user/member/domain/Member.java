@@ -1,4 +1,4 @@
-package org.kdhur.bookstore.member.domain;
+package org.kdhur.bookstore.user.member.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -6,7 +6,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
@@ -38,7 +37,7 @@ public class Member {
     private String marriedYn;
     private String hasChildYn;
     private String memberStatus;
-    private String grade;
+    private int grade;
     private String lastLoginAt;
 
     public boolean verifyPassword(String password) {
@@ -50,7 +49,7 @@ public class Member {
     }
 
     public void setGrade() {
-        this.grade = "1";
+        this.grade = 1;
     }
 
     public void setRegisteredAt() {
