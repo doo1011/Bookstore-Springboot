@@ -13,6 +13,7 @@ import static org.kdhur.bookstore.exception.ErrorCode.UNKNOWN_ERROR;
 public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handleException(Exception e) {
+        e.printStackTrace();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Result.failure(e.getMessage(), UNKNOWN_ERROR));
     }
