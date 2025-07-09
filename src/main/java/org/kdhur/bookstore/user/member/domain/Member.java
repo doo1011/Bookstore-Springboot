@@ -7,6 +7,9 @@ import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
+import org.kdhur.bookstore.enums.member.MemberGrade;
+import org.kdhur.bookstore.enums.member.MemberStatus;
+import org.kdhur.bookstore.user.member.dto.MemberDetailDTO;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -54,5 +57,21 @@ public class Member {
 
     public void setRegisteredAt() {
         this.registeredAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toString();
+    }
+
+    public MemberDetailDTO toMemberDetailDTO() {
+        return MemberDetailDTO.builder()
+                .id(id)
+                .name(this.name)
+                .phone(this.phone)
+                .email(this.email)
+                .address(this.address)
+                .detailAddress(this.detailAddress)
+                .postalCode(this.postalCode)
+                .registeredAt(this.registeredAt)
+                .lastLoginAt(this.lastLoginAt)
+                .grade(MemberGrade.fromCode(this.grade))
+                .status(MemberStatus.fromCodeToDesc(this.memberStatus))
+                .build();
     }
 }
