@@ -10,6 +10,8 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @DataJpaTest
@@ -22,7 +24,7 @@ public class MemberRepoTest {
 
     @Test
     void 아이디로_회원_찾기_테스트() {
-        Member result = memberRepository.findByUsername("kdhur");
+        Optional<Member> result = memberRepository.findByUsername("kdhur");
 
         log.debug("result={}", result);
 
