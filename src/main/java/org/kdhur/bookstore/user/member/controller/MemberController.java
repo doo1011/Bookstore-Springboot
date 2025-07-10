@@ -1,11 +1,8 @@
 package org.kdhur.bookstore.user.member.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.kdhur.bookstore.exception.BusinessException;
-import org.kdhur.bookstore.user.member.dto.SignInDTO;
 import org.kdhur.bookstore.user.member.dto.SignUpDTO;
 import org.kdhur.bookstore.user.member.service.MemberService;
 import org.springframework.stereotype.Controller;
@@ -34,26 +31,6 @@ public class MemberController {
     @GetMapping("/sign-in")
     public String viewSignInPage() {
         return "user/member/signin";
-    }
-
-    @GetMapping("/sign-out")
-    public String signOut(HttpSession session) {
-        session.removeAttribute("username");
-        return "redirect:/main";
-    }
-
-    @PostMapping("/sign-in/submit")
-    public String signIn(SignInDTO signInDTO, HttpSession session, RedirectAttributes redirectAttributes) {
-        try {
-            memberService.signIn(signInDTO);
-            session.setAttribute("username", signInDTO.getUsername());
-
-            return "redirect:/main";
-        } catch (BusinessException ex) {
-            redirectAttributes.addFlashAttribute("errorMsg", ex.getMessage());
-
-            return "redirect:/sign-in";
-        }
     }
 
     @PostMapping("/sign-up/submit")
