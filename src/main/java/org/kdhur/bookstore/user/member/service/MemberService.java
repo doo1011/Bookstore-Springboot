@@ -4,14 +4,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.kdhur.bookstore.exception.BusinessException;
 import org.kdhur.bookstore.user.member.domain.Member;
-import org.kdhur.bookstore.user.member.dto.SignInDTO;
 import org.kdhur.bookstore.user.member.dto.SignUpDTO;
 import org.kdhur.bookstore.user.member.repository.MemberRepository;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
-import static org.kdhur.bookstore.exception.ErrorCode.*;
+import static org.kdhur.bookstore.enums.ErrorCode.*;
 
 @Service
 @RequiredArgsConstructor
@@ -19,14 +18,6 @@ import static org.kdhur.bookstore.exception.ErrorCode.*;
 public class MemberService {
     private final MemberRepository memberRepository;
     private final JavaMailSender javaMailSender;
-
-    public void signIn(SignInDTO signInDTO) {
-        Member member = memberRepository.findByUsername(signInDTO.getUsername());
-
-        if (!member.verifyPassword(signInDTO.getPassword())) {
-            throw new BusinessException(PASSWORD_MISMATCH);
-        }
-    }
 
     public void checkDuplicateUsername(String username) {
         if (memberRepository.existsByUsername(username)) {

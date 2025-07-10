@@ -3,7 +3,7 @@ package org.kdhur.bookstore.common;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
-import org.kdhur.bookstore.exception.ErrorCode;
+import org.kdhur.bookstore.enums.ErrorCode;
 
 @Getter
 public class Result<T> {

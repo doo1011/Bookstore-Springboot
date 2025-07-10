@@ -10,15 +10,20 @@ import lombok.NoArgsConstructor;
 import org.kdhur.bookstore.enums.member.MemberGrade;
 import org.kdhur.bookstore.enums.member.MemberStatus;
 import org.kdhur.bookstore.user.member.dto.MemberDetailDTO;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Member {
+public class Member implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,10 +47,6 @@ public class Member {
     private String memberStatus;
     private int grade;
     private String lastLoginAt;
-
-    public boolean verifyPassword(String password) {
-        return this.password.equals(password);
-    }
 
     public void setStatus() {
         this.memberStatus = "M01";
@@ -73,5 +74,20 @@ public class Member {
                 .grade(MemberGrade.fromCode(this.grade))
                 .status(MemberStatus.fromCodeToDesc(this.memberStatus))
                 .build();
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+    }
+
+    @Override
+    public String getPassword() {
+        return "{noop}" + this.password;
+    }
+
+    @Override
+    public String getUsername() {
+        return this.username;
     }
 }
