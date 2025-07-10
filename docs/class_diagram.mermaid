@@ -1,0 +1,261 @@
+classDiagram
+
+  class MemberController {
+    - memberService: MemberService
+    + viewSignInPage(): String
+    + viewSignUpPage(): String
+    + viewMemberListPage(): String
+    + viewMemberDetailPage(): String
+    + isUsernameDuplicate(String username): ResponseEntity<boolean>
+    + isEmailDuplicate(String email): ResponseEntity<boolean>
+    + sendAuthEmail(String email): ResponseEntity<boolean>
+    + verifyAuthCode(String authCode): ResponseEntity<boolean>
+    + updatePassword(String password): ResponseEntity<boolean>
+    + getRecentlyViewedBooks(): List<BookDTO>
+    + getFilteredMembers(String searchCriteria, String sortCriteria): List<MemberDTO>
+  }
+
+  class MemberService {
+    - memberRepository: MemberRepository
+    + getMemberDetail(String username): MemberDetailDTO
+    + isUsernameDuplicate(String username): boolean
+    + isEmailDuplicate(String email): boolean
+    + sendAuthEmail(String email): void
+    + verifyAuthCode(String authCode): boolean
+    + updatePassword(String password): void
+    + signUp(MemberDetailDTO signUpInfo): void
+    + signIn(MemberDTO signInInfo): boolean
+    + getRecentlyViewedBooks(): List<BookDTO>
+    + getFilteredMembers(String searchCriteria, String sortCriteria): List<MemberDTO>
+  }
+
+class MemberRepository {
+    <<interface>>
++ findMemberList(): List<Member>
++ findMemberDetail(String username): Member
++ existsByUsername(String username): boolean
++ existsByEmail(String email): boolean
++ updatePassword(String password): void
++ saveMember(Member member): void
++ findRecentlyViewedBooks(): List<BookDTO>
++ findMembersByCriteria(String searchCriteria, String sortCriteria): List<Member>
+  }
+
+class MemberDTO {
+- username: String
+- name: String
+- registeredAt: String
+}
+
+class MemberDetailDTO {
+- name: String
+- phoneNumber: String
+- email: String
+- address: String
+- registeredAt: String
+- lastLoginAt: String
+- grade: String
+- status: String
+  }
+
+class Member {
+- username: String
+- name: String
+- password: String
+- phoneNumber: String
+- email: String
+- address: String
+- registeredAt: String
+- lastLoginAt: String
+- grade: String
+- status: String
++ verifyPassword(): boolean
+}
+
+class CartController {
+- cartService: CartService
++ viewCartPage(): String
++ addBook(): ResponseEntity<boolean>
++ deleteBook(): ResponseEntity<boolean>
+}
+
+class CartService {
+- cartRepository: CartRepository
++ viewCart(): List<CartDTO>
++ addBook(): ResponseEntity<boolean>
++ deleteBook(): void
+}
+
+class CartRepository {
+    <<interface>>
++ findBooks(String username): List<CartItem>
++ saveBook(String bookId, String username): void
++ deleteBook(String bookId, String username): void
+}
+
+class CartDTO {
++ field: Type
++ method(): Type
+}
+
+class Cart {
+- cartItems: List<CartItem>
+- member: Member
++ addItem(): void
++ deleteItem(): void
+}
+
+class CartItem {
+- book: Book
+- quantity: int
++ editQuantity(): void
+}
+
+class BookController {
+- bookService: BookService
++ viewBookListPage(): String
++ viewBookDetailPage(): String
++ viewBookSearchPage(): String
++ getFilteredBooks(String searchCriteria, String sortCriteria): List<BookDTO>
+}
+
+class BookService {
+- bookRepository: BookRepository
++ getBookDetail(String isbn): BookDTO
++ getFilteredBooks(String searchCriteria, String sortCriteria): List<BookDTO>
+}
+
+class BookRepository {
+    <<interface>>
++ findTotalBooks(): List<Book>
++ findBooksByCategory(String category): List<Book>
++ findTopRatedBooks(): List<Book>
++ findBooksByCriteria(String searchCriteria, String sortCriteria): List<Book>
+}
+
+class BookDTO {
+- isbn: String
+- title: String
+- author: String
+- publisher: String
+- publishedDate: String
+}
+
+class BookDetailDTO {
+- title: String
+- author: String
+- publisher: String
+- isbn: String
+- price: String
+- description: String
+- toc: String
+- authorDescription: String
+  }
+
+class Book {
+- title: String
+- author: String
+- publisher: String
+- isbn: String
+- listPrice: int
+- salePrice: String
+- description: String
+- toc: String
+- authorDescription: String
+- previewImgURL: String
+- size: String
+- rating: String
+- salesRank: String
+- status: String
+- registeredAt: String
+- stockQuantity: int
++ method(): Type
+}
+
+class OrderController {
+- orderService: OrderService
++ viewMemberOrderListPage(): String
++ viewOrderDetailPage(orderId: String): String
++ viewOrderPage(): String
++ cancelOrder(): ResponseEntity<boolean>
++ editOrderStatus(): ResponseEntity<boolean>
++ getOrderList(searchCriteria: String, sortCriteria: String): List<OrderDTO>
++ placeOrder(): ResponseEntity<boolean>
++ processPayment(): ResponseEntity<boolean>
+}
+
+class OrderService {
+- orderRepository: OrderRepository
++ getAllOrders(): List<OrderDTO>
++ getOrderDetail(orderId: String): OrderDetailDTO
++ getMemberOrders(): List<OrderDTO>
++ cancelOrder(orderId: String): void
++ updateOrderStatus(orderId: String): void
++ saveOrder(order: Order): void
+}
+
+class OrderRepository {
+    <<interface>>
++ findOrdersByCriteria(String searchCriteria, String sortCriteria): List<Order>
++ findOrderDetail(String orderId): Order
++ deleteOrder(String orderId): void
++ updateOrderStatus(String orderId): void
++ saveOrder(order: Order): void
+}
+
+class OrderDTO {
++ field: Type
++ method(): Type
+}
+
+class OrderDetailDTO {
++ field: Type
++ method(): Type
+}
+
+class Order {
+- orderId: long
+- member: Member
+- orderItems: List<OrderItem>
+- orderDate: String
+- status: String
+- totalOrderAmt: int
++ calcTotalOrderAmt(): void
++ editStatus(): void
+}
+
+class OrderItem {
+- book: Book
+- quantity: int
++ addItem(): void
++ deleteItem(): void
+}
+
+%% Relationships
+MemberController --> MemberService
+MemberService --> MemberRepository
+MemberService --> MemberDTO
+MemberService --> MemberDetailDTO
+MemberRepository --> Member
+Member --> MemberDTO
+Member --> MemberDetailDTO
+
+CartController --> CartService
+CartService --> CartRepository
+CartService --> Cart
+Cart --> CartItem
+
+BookController --> BookService
+BookService --> BookRepository
+BookService --> BookDTO
+BookService --> BookDetailDTO
+BookRepository --> Book
+Book --> BookDTO
+Book --> BookDetailDTO
+
+OrderController --> OrderService
+OrderService --> OrderRepository
+OrderService --> OrderDTO
+OrderService --> OrderDetailDTO
+OrderRepository --> Order
+Order --> OrderItem

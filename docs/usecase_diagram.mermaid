@@ -1,0 +1,110 @@
+flowchart TD
+    Guest(["#128100; 비회원"])
+    Member(["#128100; 회원"])
+    Admin(["#128188; 관리자"])
+    PG(["#128179; PG사"])
+
+    subgraph OnlineBookstore["온라인 서점"]
+        direction TB
+
+        Signup["회원가입"]
+        ReturnInquiry["상품 반품/환불 조회"]
+        SearchBook["상품 검색"]
+        RecentBook["최근 조회한 책 조회"]
+        BookDetail["상품 상세정보 조회"]
+        CartView["장바구니 조회"]
+        CartAdd["장바구니 추가"]
+        CartDel["장바구니 삭제"]
+        Bestseller["월간 베스트셀러 조회"]
+        Login["로그인"]
+        SaveID["아이디 저장"]
+        OrderDetail["주문 상세 조회"]
+        Review["후기 작성"]
+        OrderProduct["상품 주문"]
+        CancelOrder["주문 취소"]
+        BuyNow["바로 구매"]
+        PopularSearch["인기 검색어 순위 조회"]
+        PWReset["비밀번호 초기화"]
+        OrderHistory["주문 내역 조회"]
+        Payment["상품 결제"]
+
+        ProductMgmt["상품관리"]
+        ProductSearch["상품검색"]
+        ProductAdd["상품등록"]
+        ProductEdit["상품수정"]
+        ProductDel["상품삭제"]
+
+        InventoryMgmt["재고관리"]
+        StockSearch["재고검색"]
+        StockAdd["상품등록"]
+        StockEdit["상품수정"]
+        StockDel["상품삭제"]
+
+        OrderMgmt["주문관리"]
+        OrderSearch["주문검색"]
+        OrderStatus["주문상태변경"]
+
+        MemberMgmt["회원관리"]
+        MemberSearch["회원검색"]
+
+        ProductMgmt --> ProductSearch
+        ProductMgmt --> ProductAdd
+        ProductMgmt --> ProductEdit
+        ProductMgmt --> ProductDel
+
+        InventoryMgmt --> StockSearch
+        InventoryMgmt --> StockAdd
+        InventoryMgmt --> StockEdit
+        InventoryMgmt --> StockDel
+
+        OrderMgmt --> OrderSearch
+        OrderMgmt --> OrderStatus
+
+        MemberMgmt --> MemberSearch
+
+        OrderProduct -. "include" .-> Payment
+        OrderProduct -. "extend" .-> CancelOrder
+    end
+
+    Guest --- Signup
+    Guest --- ReturnInquiry
+    Guest --- SearchBook
+    Guest --- RecentBook
+    Guest --- BookDetail
+    Guest --- CartView
+    Guest --- CartAdd
+    Guest --- CartDel
+    Guest --- Bestseller
+
+    Member --- Login
+    Member --- SaveID
+    Member --- OrderDetail
+    Member --- Review
+    Member --- OrderProduct
+    Member --- CancelOrder
+    Member --- BuyNow
+    Member --- PopularSearch
+    Member --- PWReset
+    Member --- OrderHistory
+    Member --- CartView
+    Member --- CartAdd
+    Member --- CartDel
+    Member --- Bestseller
+    Member --- Signup
+    Member --- ReturnInquiry
+    Member --- SearchBook
+    Member --- RecentBook
+    Member --- BookDetail
+
+    Admin --- ProductMgmt
+    Admin --- InventoryMgmt
+    Admin --- OrderMgmt
+    Admin --- MemberMgmt
+
+    PG --- Payment
+
+    classDef actor fill:#fff,stroke:#333,stroke-width:2px;
+    class Guest,Member,Admin,PG actor;
+
+    linkStyle 13,14,15,16,17,18,19,20,21 stroke:#27ae60,stroke-width:2px;
+    linkStyle 22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40 stroke:#2980b9,stroke-width:2px;

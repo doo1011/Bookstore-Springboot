@@ -1,0 +1,192 @@
+erDiagram
+
+    BOOK_CATEGORY {
+        number id PK
+        varchar2 name
+        varchar2 category_level
+    }
+    BOOKS {
+        number id PK
+        varchar2 isbn
+        varchar2 title
+        varchar2 author
+        varchar2 publisher
+        number list_price
+        number sale_price
+        varchar2 cover_img_url
+        varchar2 preview_pdf_url
+        varchar2 book_desc
+        varchar2 author_desc
+        varchar2 toc
+        number category_id FK
+        number Field12
+        varchar2 size
+        number rating
+        number sales_index
+    }
+    MEMBER_SEARCH_KEYWORD_MAPPING {
+        number id PK
+        varchar2 raw_keyword
+        varchar2 std_keyword FK
+    }
+    PAYMENT {
+        number id PK
+        varchar2 approval_num
+        varchar2 method FK
+        number total_amt
+        number total_additional_amt
+        number total_discount_amt
+        number final_amt
+        varchar2 pg_provider
+        varchar2 payment_status FK
+        varchar2 payment_type FK
+    }
+    CART_ITEM {
+        number id PK
+        number qty
+        varchar2 added_at
+        number book_id FK
+        number member_id FK
+    }
+    ORDERED_BOOKS {
+        number id PK
+        number qty
+        number unit_price
+        number final_amt
+        number coupon_discount_amt
+        number point_discount_amt
+        number expected_point
+        number order_id FK
+        number book_id FK
+    }
+    PAYMENT_CHANGE {
+        number id PK
+        varchar2 changed_at
+        varchar2 column_name
+        varchar2 before_change
+        varchar2 after_change
+        number payment_id FK
+    }
+    ORDERS {
+        number id PK
+        varchar2 order_num
+        varchar2 ordered_at
+        varchar2 address
+        varchar2 detail_address
+        varchar2 postal_code
+        varchar2 recipient_name
+        varchar2 recipient_phone
+        varchar2 recipient_telephone
+        varchar2 order_status FK
+        number member_id FK
+    }
+    MEMBER_CHANGE {
+        number id PK
+        varchar2 changed_at
+        varchar2 column_name
+        varchar2 before_change
+        varchar2 after_change
+        number member_id FK
+    }
+    BOOK_INVENTORY {
+        number id PK
+        number qty
+        varchar2 restock_due_date
+        varchar2 last_restocked_at
+        varchar2 last_shipped_at
+        number book_id FK
+        varchar2 inventory_status FK
+    }
+    MEMBER_GRADE {
+        number id PK
+        varchar2 name
+        number achieved_amt
+    }
+    COMMON_CODE {
+        varchar2 code PK
+        varchar2 name
+        varchar2 code_desc
+        varchar2 code_type
+    }
+    MEMBER_SEARCH_STATS {
+        varchar2 std_keyword PK
+        number search_cnt
+        varchar2 last_searched_at
+    }
+    INVENTORY_CHANGE {
+        number id PK
+        varchar2 changed_at
+        varchar2 column_name
+        varchar2 before_change
+        varchar2 after_change
+        number inventory_id FK
+    }
+    MEMBER {
+        number id PK
+        varchar2 username
+        varchar2 password
+        varchar2 name
+        varchar2 phone
+        varchar2 telephone
+        varchar2 address
+        varchar2 postal_code
+        varchar2 detail_code
+        varchar2 terms_agree_yn
+        varchar2 registered_at
+        varchar2 gender
+        varchar2 birthdate
+        varchar2 ci
+        varchar2 email_recv_agree_yn
+        varchar2 job
+        varchar2 married_yn
+        varchar2 has_child_yn
+        varchar2 member_status FK
+        number grade FK
+    }
+    ADMIN {
+        number id PK
+        varchar2 name
+        varchar2 phone
+        varchar2 telephone
+        varchar2 username
+        varchar2 password
+        varchar2 dept FK
+    }
+    RECENTLY_VIEWED_ITEM {
+        number id PK
+        varchar2 viewed_at
+        number book_id FK
+        number member_id FK
+    }
+    ORDER_CHANGE {
+        number id PK
+        varchar2 changed_at
+        varchar2 column_name
+        varchar2 before_change
+        varchar2 after_change
+        number order_id FK
+    }
+
+%% --- 관계 (DDL 기반)
+    BOOK_CATEGORY ||--o{ BOOKS : "category"
+    BOOKS ||--o{ CART_ITEM : ""
+    BOOKS ||--o{ RECENTLY_VIEWED_ITEM : ""
+    BOOKS ||--o{ ORDERED_BOOKS : ""
+    BOOKS ||--o{ BOOK_INVENTORY : ""
+    MEMBER_GRADE ||--o{ MEMBER : ""
+    MEMBER ||--o{ ORDERS : ""
+    MEMBER ||--o{ MEMBER_CHANGE : ""
+    MEMBER ||--o{ CART_ITEM : ""
+    MEMBER ||--o{ RECENTLY_VIEWED_ITEM : ""
+    ORDERS ||--o{ ORDERED_BOOKS : ""
+    ORDERS ||--o{ ORDER_CHANGE : ""
+    PAYMENT ||--o{ PAYMENT_CHANGE : ""
+    BOOK_INVENTORY ||--o{ INVENTORY_CHANGE : ""
+    MEMBER_SEARCH_STATS ||--o{ MEMBER_SEARCH_KEYWORD_MAPPING : ""
+    COMMON_CODE ||--o{ PAYMENT : "method"
+    COMMON_CODE ||--o{ PAYMENT : "payment_status"
+    COMMON_CODE ||--o{ PAYMENT : "payment_type"
+    COMMON_CODE ||--o{ ORDERS : "order_status"
+    COMMON_CODE ||--o{ MEMBER : "member_status"
+    COMMON_CODE ||--o{ ADMIN : "dept"
+    COMMON_CODE ||--o{ BOOK_INVENTORY : "inventory_status"
