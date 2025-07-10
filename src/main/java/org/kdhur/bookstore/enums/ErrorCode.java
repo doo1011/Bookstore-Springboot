@@ -1,4 +1,4 @@
-package org.kdhur.bookstore.exception;
+package org.kdhur.bookstore.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

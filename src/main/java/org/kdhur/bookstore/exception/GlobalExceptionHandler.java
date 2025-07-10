@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import static org.kdhur.bookstore.exception.ErrorCode.UNKNOWN_ERROR;
+import static org.kdhur.bookstore.enums.ErrorCode.UNKNOWN_ERROR;
 
 @RestControllerAdvice(annotations = RestController.class)
 public class GlobalExceptionHandler {
