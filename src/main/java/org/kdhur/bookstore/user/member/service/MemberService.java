@@ -75,7 +75,9 @@ public class MemberService {
         return String.valueOf(code);
     }
 
-    public boolean verifyAuthCode(String inputCode, String sessionCode) {
-        return inputCode != null && inputCode.equals(sessionCode);
+    public void verifyAuthCode(String inputCode, String sessionCode) {
+        if (!(inputCode != null && inputCode.equals(sessionCode))) {
+            throw new BusinessException(CODE_MISMATCH);
+        }
     }
 }
