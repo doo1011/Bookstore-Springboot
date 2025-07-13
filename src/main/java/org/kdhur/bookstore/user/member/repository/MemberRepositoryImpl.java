@@ -28,7 +28,8 @@ public class MemberRepositoryImpl implements MemberRepositoryCustom {
                 .execute();
     }
 
-    public Page<AdminMemberDTO> findMemberList(AdminMemberSearchCondition condition, Pageable pageable) {
+    @Override
+    public Page<AdminMemberDTO> search(AdminMemberSearchCondition condition, Pageable pageable) {
         BooleanExpression[] conditions = condition.toPredicates(member);
 
         List<AdminMemberDTO> results = queryFactory

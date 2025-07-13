@@ -14,7 +14,7 @@ public class SecurityConfig {
     @Order(1)
     public SecurityFilterChain adminSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher("/admin/**")
+                .securityMatcher("/admin/**", "/api/admin/**")
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/admin/main")
                         .permitAll()

@@ -2,10 +2,8 @@ package org.kdhur.bookstore.user.member.repository;
 
 import org.kdhur.bookstore.admin.member.dto.AdminMemberDTO;
 import org.kdhur.bookstore.admin.member.dto.AdminMemberSearchCondition;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.kdhur.bookstore.common.BaseSearchRepository;
 
-public interface MemberRepositoryCustom {
+public interface MemberRepositoryCustom extends BaseSearchRepository<AdminMemberSearchCondition, AdminMemberDTO>{
     void updatePassword(String username, String newPassword);
-    Page<AdminMemberDTO> findMemberList(AdminMemberSearchCondition condition, Pageable pageable);
 }

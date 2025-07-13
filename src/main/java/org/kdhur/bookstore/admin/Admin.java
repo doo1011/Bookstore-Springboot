@@ -35,4 +35,9 @@ public class Admin implements UserDetails {
     public String getUsername() {
         return this.username;
     }
+
+    @Override
+    public String toString() {
+        return "Admin{id=" + id + ", username='" + username + "'}";
+    }
 }
