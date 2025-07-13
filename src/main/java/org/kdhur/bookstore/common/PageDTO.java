@@ -37,7 +37,7 @@ public class PageDTO<T> {
         this.paged = paged;
     }
 
-    public static <T> PageDTO<T> create(Page<T> page) {
+    public static <T> PageDTO<T> of(Page<T> page) {
         return new PageDTO<>(
                 page.getContent(),
                 page.isLast(),
