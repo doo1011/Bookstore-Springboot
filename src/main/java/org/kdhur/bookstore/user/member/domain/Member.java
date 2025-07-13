@@ -90,4 +90,9 @@ public class Member implements UserDetails {
     public String getUsername() {
         return this.username;
     }
+
+    @Override
+    public String toString() {
+        return "Member{id=" + id + ", username='" + username + "'}";
+    }
 }
