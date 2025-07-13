@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,9 +22,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,7 +43,8 @@ public class MemberControllerTest {
     @Test
     void 아이디_중복검사_실패_테스트() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/member/check-username")
-                                .param("username", "kdhur"))
+                                .param("username", "kdhur")
+                                .with(csrf()))
                         .andExpect(status().is4xxClientError())
                         .andReturn();
 
@@ -54,7 +60,8 @@ public class MemberControllerTest {
     @Test
     void 아이디_중복검사_통과_테스트() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/member/check-username")
-                        .param("username", "kdhur1234"))
+                        .param("username", "kdhur1234")
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -68,7 +75,8 @@ public class MemberControllerTest {
     @Test
     void 이메일_중복검사_실패_테스트() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/member/check-email")
-                                .param("email", "1kdhur2@naver.com"))
+                                .param("email", "1kdhur2@naver.com")
+                                .with(csrf()))
                         .andExpect(status().is4xxClientError())
                         .andReturn();
 
@@ -84,7 +92,8 @@ public class MemberControllerTest {
     @Test
     void 인증메일_전송_테스트() throws Exception {
         MvcResult result = mockMvc.perform(post("/api/member/email/send-auth-code")
-                                .param("email", "1kdhur2@gmail.com"))
+                                .param("email", "1kdhur2@gmail.com")
+                                .with(csrf()))
                         .andExpect(status().isOk())
                         .andReturn();
 
@@ -102,7 +111,8 @@ public class MemberControllerTest {
         MockHttpSession session = new MockHttpSession();
         mockMvc.perform(post("/api/member/email/send-auth-code")
                         .param("email", "1kdhur2@gmail.com")
-                    .session(session))
+                        .session(session)
+                        .with(csrf()))
                 .andExpect(status().isOk());
 
         String code = session.getAttribute("emailCode").toString();
@@ -110,7 +120,8 @@ public class MemberControllerTest {
 
         MvcResult result = mockMvc.perform(post("/api/member/email/verify-code")
                         .param("code", code)
-                        .session(session))
+                        .session(session)
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
         String body = result.getResponse().getContentAsString();
@@ -122,16 +133,32 @@ public class MemberControllerTest {
 
     @Test
     void 로그인_테스트() throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        mockMvc.perform(post("/sign-in/submit")
+        MvcResult result = mockMvc.perform(post("/sign-in/submit")
                         .param("username", "kdhur")
                         .param("password", "1234")
-                        .session(session))
+                        .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/main"))
+                .andReturn();
 
-        String username = session.getAttribute("username").toString();
-        log.debug("username={}", username);
+        MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+
+        SecurityContext securityContext = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
+        String principal = securityContext.getAuthentication().getPrincipal().toString();
+        log.debug("principal={}", principal);
+
+        Pattern pattern = Pattern.compile("id=(\\d+), username='([^']+)'");
+        Matcher matcher = pattern.matcher(principal);
+
+        String id;
+        String username = "";
+
+        if (matcher.find()) {
+            id = matcher.group(1);
+            username = matcher.group(2);
+            System.out.println("id: " + id);
+            System.out.println("username: " + username);
+        }
 
         assertEquals("kdhur", username);
     }
@@ -139,18 +166,20 @@ public class MemberControllerTest {
     @Test
     void 회원가입_테스트() throws Exception {
         mockMvc.perform(post("/api/member/sign-up/submit")
-                        .param("username", "kdhur1")
-                        .param("password", "1234"))
+                        .param("username", "kdhur1234")
+                        .param("password", "1234")
+                        .with(csrf()))
                 .andExpect(status().isCreated());
     }
 
     @Test
     void 회원가입_여러명_테스트() throws Exception {
-        for (int i = 1; i <= 30; i++) {
+        for (int i = 31; i <= 60; i++) {
             String username = "kdhur" + i;
             mockMvc.perform(post("/api/member/sign-up/submit")
                             .param("username", username)
-                            .param("password", "1234"))
+                            .param("password", "1234")
+                            .with(csrf()))
                     .andExpect(status().isCreated());
             Thread.sleep(1000);
         }
@@ -158,20 +187,32 @@ public class MemberControllerTest {
 
     @Test
     void 회원_목록_첫_페이지_조회_테스트() throws Exception {
-        for (int i = 1; i <= 30; i++) {
+        for (int i = 31; i <= 60; i++) {
             String username = "kdhur" + i;
             mockMvc.perform(post("/api/member/sign-up/submit")
                             .param("username", username)
-                            .param("password", "1234"))
-                    .andExpect(status().isCreated()); // 또는 원하는 status 체크
+                            .param("password", "1234")
+                            .with(csrf()))
+                    .andExpect(status().isCreated());
         }
+
+        MvcResult loginResult = mockMvc.perform(post("/admin/sign-in")
+                        .param("username", "kdhur")
+                        .param("password", "1234")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/member-list"))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession();
 
         ObjectMapper mapper = new ObjectMapper();
 
         MvcResult result = mockMvc.perform(get("/api/admin/member/list")
                         .param("page", "0")
                         .param("size", "30")
-                        .param("sort", "registeredAt,desc"))
+                        .param("sort", "registeredAt,desc")
+                        .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
         String body = result.getResponse().getContentAsString();
@@ -184,19 +225,21 @@ public class MemberControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void 회원_목록_마지막_페이지_조회_테스트() throws Exception {
-        for (int i = 1; i <= 30; i++) {
+        for (int i = 31; i <= 60; i++) {
             String username = "kdhur" + i;
             mockMvc.perform(post("/api/member/sign-up/submit")
                             .param("username", username)
-                            .param("password", "1234"))
+                            .param("password", "1234")
+                            .with(csrf()))
                     .andExpect(status().isCreated()); // 또는 원하는 status 체크
         }
 
         ObjectMapper mapper = new ObjectMapper();
 
         MvcResult result = mockMvc.perform(get("/api/admin/member/list")
-                        .param("page", "1")
+                        .param("page", "2")
                         .param("size", "30")
                         .param("sort", "registeredAt,desc"))
                 .andExpect(status().isOk())
@@ -206,17 +249,19 @@ public class MemberControllerTest {
         Result<PageDTO<AdminMemberDTO>> responseDto = mapper.readValue(body, new TypeReference<>(){});
 
         assertEquals(2, responseDto.getData().getContent().size());
-        assertEquals(1, responseDto.getData().getPageNumber());
+        assertEquals(2, responseDto.getData().getPageNumber());
         assertEquals(true, responseDto.getData().isLast());
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void 회원_목록_정렬_테스트() throws Exception {
-        for (int i = 1; i <= 30; i++) {
+        for (int i = 31; i <= 60; i++) {
             String username = "kdhur" + i;
             mockMvc.perform(post("/api/member/sign-up/submit")
                             .param("username", username)
-                            .param("password", "1234"))
+                            .param("password", "1234")
+                            .with(csrf()))
                     .andExpect(status().isCreated()); // 또는 원하는 status 체크
         }
 
@@ -244,6 +289,7 @@ public class MemberControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void 회원_목록_검색_테스트() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
 
@@ -263,6 +309,7 @@ public class MemberControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void 회원_목록_빈_페이지_조회_검색_테스트() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
 
@@ -282,6 +329,7 @@ public class MemberControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void 회원_목록_뷰_첫로딩_테스트() throws Exception {
         MvcResult result = mockMvc.perform(get("/admin/member-list")
                         .param("page", "0")
@@ -292,7 +340,6 @@ public class MemberControllerTest {
                 .andReturn();
 
         ModelAndView mav = result.getModelAndView();
-        Map<String, Object> model = mav.getModel();
         String viewName = mav.getViewName();
 
         assertEquals("admin/member/admin-member-list", viewName);
